@@ -13,13 +13,13 @@ interface Props {
 export function ScreenHeader({ title, subtitle, rightSlot }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const topPad = Platform.OS === "web" ? 67 : insets.top;
+  const topPad = Platform.OS === "web" ? 16 : insets.top;
 
   return (
     <View
       style={[
         styles.wrap,
-        { paddingTop: topPad + 8, backgroundColor: colors.background },
+        { paddingTop: topPad + 14, backgroundColor: colors.background },
       ]}
     >
       <View style={styles.row}>
@@ -44,7 +44,7 @@ export function ScreenHeader({ title, subtitle, rightSlot }: Props) {
 const styles = StyleSheet.create({
   wrap: {
     paddingHorizontal: 20,
-    paddingBottom: 8,
+    paddingBottom: 6,
   },
   row: {
     flexDirection: "row",
@@ -56,14 +56,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 30,
+    fontSize: 32,
     fontFamily: "Inter_700Bold",
-    letterSpacing: -0.4,
+    letterSpacing: -0.6,
   },
   subtitle: {
     fontSize: 13,
     fontFamily: "Inter_500Medium",
-    marginTop: 2,
+    marginTop: 4,
     letterSpacing: 0.2,
   },
 });

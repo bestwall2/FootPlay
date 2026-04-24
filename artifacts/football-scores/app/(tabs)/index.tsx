@@ -15,6 +15,7 @@ import { groupMatchesByLeague } from "@/api/cleaner";
 import { DateScroller } from "@/components/DateScroller";
 import { LeagueHeader } from "@/components/LeagueHeader";
 import { LiveDot } from "@/components/LiveDot";
+import { LiveHeroCarousel } from "@/components/LiveHeroCarousel";
 import { MatchCard } from "@/components/MatchCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import {
@@ -27,29 +28,111 @@ import { useFootballData } from "@/hooks/useFootballData";
 import { IMatch } from "@/types/match";
 
 type ListRow =
-  | { kind: "header"; competitionId: number; name: string; live: number; total: number }
-  | { kind: "match"; match: IMatch };
+  | { kind: "hero"; matches: IMatch[] }
+  | {
+      kind: "header";
+      competitionId: number;
+      name: string;
+      live: number;
+      total: number;
+    }
+  | { kind: "match"; match: IMatch; positionInGroup: number };
+
+const FilterChip = ({
+  label,
+  active,
+  onPress,
+  badge,
+  liveDot,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+  badge?: number;
+  liveDot?: boolean;
+}) => {
+  const colors = useColors();
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.chip,
+        {
+          backgroundColor: active ? colors.foreground : colors.elevated,
+          borderColor: active ? colors.foreground : colors.border,
+          opacity: pressed ? 0.85 : 1,
+        },
+      ]}
+    >
+      {liveDot && !active && <LiveDot size={5} />}
+      <Text
+        style={[
+          styles.chipText,
+          {
+            color: active ? colors.background : colors.foreground,
+          },
+        ]}
+      >
+        {label}
+      </Text>
+      {badge !== undefined && badge > 0 && (
+        <View
+          style={[
+            styles.badge,
+            {
+              backgroundColor: active
+                ? colors.background
+                : colors.live,
+            },
+          ]}
+        >
+          <Text
+            style={[
+              styles.badgeText,
+              {
+                color: active ? colors.foreground : "#FFFFFF",
+              },
+            ]}
+          >
+            {badge}
+          </Text>
+        </View>
+      )}
+    </Pressable>
+  );
+};
 
 export default function ScoresScreen() {
   const colors = useColors();
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
-  const [liveOnly, setLiveOnly] = useState<boolean>(false);
+  const [filter, setFilter] = useState<"all" | "live" | "finished">("all");
 
   const query = useFootballData(selectedDate);
   const data = query.data;
+  const matches = data?.matches ?? [];
 
-  const liveCount = useMemo(
-    () => (data?.matches ?? []).filter((m) => m.isLive).length,
-    [data],
+  const liveMatches = useMemo(
+    () => matches.filter((m) => m.isLive),
+    [matches],
+  );
+  const finishedMatches = useMemo(
+    () => matches.filter((m) => m.hasEnded),
+    [matches],
   );
 
+  const filtered = useMemo(() => {
+    if (filter === "live") return liveMatches;
+    if (filter === "finished") return finishedMatches;
+    return matches;
+  }, [matches, filter, liveMatches, finishedMatches]);
+
   const rows: ListRow[] = useMemo(() => {
-    if (!data) return [];
-    const matches = liveOnly
-      ? data.matches.filter((m) => m.isLive)
-      : data.matches;
-    const grouped = groupMatchesByLeague(matches);
     const flat: ListRow[] = [];
+    const showHero = filter !== "live" && liveMatches.length > 0;
+    if (showHero) {
+      flat.push({ kind: "hero", matches: liveMatches });
+    }
+    const grouped = groupMatchesByLeague(filtered);
     for (const g of grouped) {
       const liveInGroup = g.matches.filter((m) => m.isLive).length;
       flat.push({
@@ -59,55 +142,44 @@ export default function ScoresScreen() {
         live: liveInGroup,
         total: g.matches.length,
       });
-      for (const m of g.matches) {
-        flat.push({ kind: "match", match: m });
-      }
+      g.matches.forEach((m, i) => {
+        flat.push({ kind: "match", match: m, positionInGroup: i });
+      });
     }
     return flat;
-  }, [data, liveOnly]);
+  }, [filtered, liveMatches, filter]);
 
   const subtitle = isToday(selectedDate)
-    ? "Today"
+    ? `Today · ${format(selectedDate, "MMM d")}`
     : format(selectedDate, "EEEE, MMM d");
-
-  const liveBadgeColor = liveCount > 0 ? colors.live : colors.mutedForeground;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      <ScreenHeader
-        title="Scores"
-        subtitle={subtitle}
-        rightSlot={
-          <Pressable
-            onPress={() => setLiveOnly((v) => !v)}
-            style={({ pressed }) => [
-              styles.liveToggle,
-              {
-                backgroundColor: liveOnly
-                  ? colors.live
-                  : colors.elevated,
-                borderColor: liveOnly ? colors.live : colors.border,
-                opacity: pressed ? 0.85 : 1,
-              },
-            ]}
-          >
-            {!liveOnly && <LiveDot size={5} />}
-            <Text
-              style={[
-                styles.liveToggleText,
-                {
-                  color: liveOnly ? "#FFFFFF" : liveBadgeColor,
-                },
-              ]}
-            >
-              {liveOnly ? "All" : "Live"}
-              {liveCount > 0 && !liveOnly ? ` · ${liveCount}` : ""}
-            </Text>
-          </Pressable>
-        }
-      />
+      <ScreenHeader title="Scores" subtitle={subtitle} />
 
       <DateScroller selectedDate={selectedDate} onSelect={setSelectedDate} />
+
+      <View style={styles.filterRow}>
+        <FilterChip
+          label="All"
+          active={filter === "all"}
+          onPress={() => setFilter("all")}
+          badge={matches.length}
+        />
+        <FilterChip
+          label="Live"
+          active={filter === "live"}
+          onPress={() => setFilter("live")}
+          badge={liveMatches.length}
+          liveDot
+        />
+        <FilterChip
+          label="Finished"
+          active={filter === "finished"}
+          onPress={() => setFilter("finished")}
+          badge={finishedMatches.length}
+        />
+      </View>
 
       {query.isLoading && !data ? (
         <LoadingState />
@@ -118,26 +190,33 @@ export default function ScoresScreen() {
         />
       ) : rows.length === 0 ? (
         <EmptyState
-          title={liveOnly ? "No live matches" : "No matches scheduled"}
+          title={
+            filter === "live"
+              ? "No live matches"
+              : filter === "finished"
+                ? "No finished matches"
+                : "No matches scheduled"
+          }
           description={
-            liveOnly
+            filter === "live"
               ? "Nothing kicking off right now. Try again soon."
               : "Pick a different day to find more games."
           }
-          icon={liveOnly ? "activity" : "calendar"}
+          icon={filter === "live" ? "activity" : "calendar"}
         />
       ) : (
         <FlashList
           data={rows}
-          keyExtractor={(item, idx) =>
-            item.kind === "header"
-              ? `h-${item.competitionId}-${idx}`
-              : `m-${item.match.id}`
-          }
+          keyExtractor={(item, idx) => {
+            if (item.kind === "hero") return `hero-${idx}`;
+            if (item.kind === "header")
+              return `h-${item.competitionId}-${idx}`;
+            return `m-${item.match.id}`;
+          }}
           contentContainerStyle={{
-            paddingHorizontal: 16,
+            paddingHorizontal: 0,
             paddingTop: 4,
-            paddingBottom: Platform.OS === "web" ? 100 : 32,
+            paddingBottom: Platform.OS === "web" ? 110 : 40,
           }}
           refreshControl={
             <RefreshControl
@@ -147,17 +226,29 @@ export default function ScoresScreen() {
             />
           }
           renderItem={({ item }) => {
+            if (item.kind === "hero") {
+              return <LiveHeroCarousel matches={item.matches} />;
+            }
             if (item.kind === "header") {
               return (
-                <LeagueHeader
-                  competitionId={item.competitionId}
-                  name={item.name}
-                  liveCount={item.live}
-                  totalCount={item.total}
-                />
+                <View style={styles.bodyPad}>
+                  <LeagueHeader
+                    competitionId={item.competitionId}
+                    name={item.name}
+                    liveCount={item.live}
+                    totalCount={item.total}
+                  />
+                </View>
               );
             }
-            return <MatchCard match={item.match} />;
+            return (
+              <View style={styles.bodyPad}>
+                <MatchCard
+                  match={item.match}
+                  index={item.positionInGroup}
+                />
+              </View>
+            );
           }}
           getItemType={(item) => item.kind}
           ListFooterComponent={
@@ -174,8 +265,7 @@ export default function ScoresScreen() {
                     { color: colors.mutedForeground },
                   ]}
                 >
-                  Updated{" "}
-                  {format(new Date(data.fetchedAt), "HH:mm:ss")}
+                  Updated {format(new Date(data.fetchedAt), "HH:mm:ss")}
                 </Text>
               </View>
             ) : null
@@ -190,7 +280,17 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
-  liveToggle: {
+  bodyPad: {
+    paddingHorizontal: 16,
+  },
+  filterRow: {
+    flexDirection: "row",
+    gap: 8,
+    paddingHorizontal: 16,
+    paddingTop: 4,
+    paddingBottom: 10,
+  },
+  chip: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
@@ -199,10 +299,23 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  liveToggleText: {
+  chipText: {
     fontSize: 12,
     fontFamily: "Inter_700Bold",
-    letterSpacing: 0.5,
+    letterSpacing: 0.3,
+  },
+  badge: {
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    paddingHorizontal: 5,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeText: {
+    fontSize: 10,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.2,
   },
   footer: {
     flexDirection: "row",
@@ -215,5 +328,6 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontFamily: "Inter_500Medium",
     letterSpacing: 0.4,
+    fontVariant: ["tabular-nums"],
   },
 });

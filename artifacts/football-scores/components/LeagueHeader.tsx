@@ -3,6 +3,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { useColors } from "@/hooks/useColors";
+import { LiveDot } from "@/components/LiveDot";
 import { buildCompetitionImageUrl } from "@/api/apiService";
 
 interface Props {
@@ -21,12 +22,19 @@ export function LeagueHeader({
   const colors = useColors();
   return (
     <View style={styles.wrap}>
-      <Image
-        source={{ uri: buildCompetitionImageUrl(competitionId, 1) }}
-        style={styles.logo}
-        contentFit="contain"
-        transition={150}
-      />
+      <View
+        style={[
+          styles.logoWrap,
+          { backgroundColor: colors.elevated, borderColor: colors.border },
+        ]}
+      >
+        <Image
+          source={{ uri: buildCompetitionImageUrl(competitionId, 1) }}
+          style={styles.logo}
+          contentFit="contain"
+          transition={150}
+        />
+      </View>
       <View style={styles.titleWrap}>
         <Text
           numberOfLines={1}
@@ -34,11 +42,19 @@ export function LeagueHeader({
         >
           {name}
         </Text>
-        <Text style={[styles.meta, { color: colors.mutedForeground }]}>
-          {liveCount > 0
-            ? `${liveCount} live · ${totalCount} matches`
-            : `${totalCount} matches`}
-        </Text>
+        <View style={styles.metaRow}>
+          {liveCount > 0 && (
+            <View style={styles.liveBadge}>
+              <LiveDot size={4} />
+              <Text style={[styles.liveText, { color: colors.live }]}>
+                {liveCount} LIVE
+              </Text>
+            </View>
+          )}
+          <Text style={[styles.meta, { color: colors.mutedForeground }]}>
+            {totalCount} match{totalCount === 1 ? "" : "es"}
+          </Text>
+        </View>
       </View>
     </View>
   );
@@ -49,26 +65,50 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     paddingHorizontal: 4,
-    paddingTop: 18,
+    paddingTop: 22,
     paddingBottom: 10,
-    gap: 12,
+    gap: 10,
+  },
+  logoWrap: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 4,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   logo: {
-    width: 22,
-    height: 22,
+    width: "100%",
+    height: "100%",
   },
   titleWrap: {
     flex: 1,
   },
   title: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 0.2,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: -0.1,
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginTop: 3,
+  },
+  liveBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+  },
+  liveText: {
+    fontSize: 10,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: 0.7,
   },
   meta: {
     fontSize: 11,
     fontFamily: "Inter_500Medium",
-    marginTop: 2,
     letterSpacing: 0.3,
   },
 });

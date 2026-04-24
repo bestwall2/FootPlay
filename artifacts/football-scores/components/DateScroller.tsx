@@ -1,7 +1,8 @@
 import { addDays, format, isSameDay, isToday, startOfDay } from "date-fns";
 import * as Haptics from "expo-haptics";
-import React, { useMemo, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import {
+  Dimensions,
   FlatList,
   Platform,
   Pressable,
@@ -18,8 +19,10 @@ interface Props {
   onSelect: (date: Date) => void;
 }
 
-const DAYS_BEFORE = 14;
-const DAYS_AFTER = 14;
+const DAYS_BEFORE = 30;
+const DAYS_AFTER = 30;
+const ITEM_WIDTH = 64;
+const ITEM_GAP = 8;
 
 export function DateScroller({ selectedDate, onSelect }: Props) {
   const colors = useColors();
@@ -35,7 +38,26 @@ export function DateScroller({ selectedDate, onSelect }: Props) {
     return arr;
   }, []);
 
-  const initialIndex = DAYS_BEFORE;
+  const selectedIndex = useMemo(
+    () => dates.findIndex((d) => isSameDay(d, selectedDate)),
+    [dates, selectedDate],
+  );
+
+  useEffect(() => {
+    if (selectedIndex < 0) return;
+    const screenW = Dimensions.get("window").width;
+    const offset =
+      selectedIndex * (ITEM_WIDTH + ITEM_GAP) -
+      screenW / 2 +
+      ITEM_WIDTH / 2 +
+      16;
+    requestAnimationFrame(() => {
+      listRef.current?.scrollToOffset({
+        offset: Math.max(0, offset),
+        animated: true,
+      });
+    });
+  }, [selectedIndex]);
 
   const handlePress = (d: Date) => {
     if (hapticsEnabled && Platform.OS !== "web") {
@@ -52,10 +74,10 @@ export function DateScroller({ selectedDate, onSelect }: Props) {
       horizontal
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.list}
-      initialScrollIndex={initialIndex}
+      initialScrollIndex={DAYS_BEFORE}
       getItemLayout={(_, index) => ({
-        length: 64,
-        offset: 64 * index,
+        length: ITEM_WIDTH + ITEM_GAP,
+        offset: (ITEM_WIDTH + ITEM_GAP) * index,
         index,
       })}
       renderItem={({ item }) => {
@@ -69,8 +91,12 @@ export function DateScroller({ selectedDate, onSelect }: Props) {
               {
                 backgroundColor: selected
                   ? colors.primary
-                  : colors.elevated,
-                borderColor: selected ? colors.primary : colors.border,
+                  : "transparent",
+                borderColor: selected
+                  ? colors.primary
+                  : today
+                    ? colors.primary
+                    : colors.border,
                 opacity: pressed ? 0.85 : 1,
               },
             ]}
@@ -81,7 +107,9 @@ export function DateScroller({ selectedDate, onSelect }: Props) {
                 {
                   color: selected
                     ? colors.primaryForeground
-                    : colors.mutedForeground,
+                    : today
+                      ? colors.primary
+                      : colors.mutedForeground,
                 },
               ]}
             >
@@ -99,18 +127,18 @@ export function DateScroller({ selectedDate, onSelect }: Props) {
             >
               {format(item, "d")}
             </Text>
-            {today && (
-              <View
-                style={[
-                  styles.todayDot,
-                  {
-                    backgroundColor: selected
-                      ? colors.primaryForeground
-                      : colors.primary,
-                  },
-                ]}
-              />
-            )}
+            <Text
+              style={[
+                styles.month,
+                {
+                  color: selected
+                    ? colors.primaryForeground
+                    : colors.mutedForeground,
+                },
+              ]}
+            >
+              {format(item, "MMM").toUpperCase()}
+            </Text>
           </Pressable>
         );
       }}
@@ -121,32 +149,32 @@ export function DateScroller({ selectedDate, onSelect }: Props) {
 const styles = StyleSheet.create({
   list: {
     paddingHorizontal: 16,
-    gap: 8,
+    gap: ITEM_GAP,
     paddingVertical: 8,
   },
   day: {
-    width: 56,
-    height: 68,
-    borderRadius: 14,
-    borderWidth: StyleSheet.hairlineWidth,
+    width: ITEM_WIDTH,
+    height: 80,
+    borderRadius: 16,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
-    gap: 4,
+    gap: 2,
   },
   weekday: {
     fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Inter_700Bold",
     letterSpacing: 0.8,
   },
   dayNum: {
-    fontSize: 18,
+    fontSize: 22,
     fontFamily: "Inter_700Bold",
+    letterSpacing: -0.5,
+    fontVariant: ["tabular-nums"],
   },
-  todayDot: {
-    position: "absolute",
-    bottom: 8,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
+  month: {
+    fontSize: 9,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.6,
   },
 });

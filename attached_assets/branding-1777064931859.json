@@ -1,0 +1,111 @@
+{
+  "colorScheme": "dark",
+  "fonts": [
+    {
+      "family": "CustomArabic",
+      "role": "unknown"
+    },
+    {
+      "family": "Tahoma",
+      "role": "body"
+    }
+  ],
+  "colors": {
+    "primary": "#1B1F2C",
+    "secondary": "#272D3F",
+    "accent": "#8D96A5",
+    "background": "#131620",
+    "textPrimary": "#131620",
+    "link": "#8D96A5"
+  },
+  "typography": {
+    "fontFamilies": {
+      "primary": "Tahoma",
+      "heading": "Tahoma"
+    },
+    "fontStacks": {
+      "heading": [
+        "CustomArabic",
+        "Tahoma",
+        "sans-serif"
+      ],
+      "body": [
+        "CustomArabic",
+        "Tahoma",
+        "sans-serif"
+      ],
+      "paragraph": [
+        "CustomArabic",
+        "Tahoma",
+        "sans-serif"
+      ]
+    },
+    "fontSizes": {
+      "h1": "16px",
+      "h2": "14px",
+      "body": "14px"
+    }
+  },
+  "spacing": {
+    "baseUnit": 4,
+    "borderRadius": "4px"
+  },
+  "components": {
+    "input": {
+      "background": "#131620",
+      "textColor": "#F8FAFC",
+      "borderColor": "#212636",
+      "borderRadius": "9999px",
+      "borderRadiusCorners": {
+        "topLeft": "9999px",
+        "topRight": "9999px",
+        "bottomRight": "9999px",
+        "bottomLeft": "9999px"
+      },
+      "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    }
+  },
+  "images": {
+    "logo": "https://www.kooora.one/kooora.onelck.webp",
+    "favicon": "https://www.kooora.one/icons/koooora-180.png.png",
+    "ogImage": "File saved at: attached_assets/ogImage.png",
+    "logoHref": "File saved at: attached_assets/logoHref.html",
+    "logoAlt": "كوورة  لايف - kooora live score"
+  },
+  "__llm_logo_reasoning": {
+    "selectedIndex": 0,
+    "reasoning": "Selected #0 because it is visible, medium-sized, located in the header, and links to the homepage, which strongly indicates it is the main brand logo.",
+    "confidence": 0.95,
+    "source": "llm"
+  },
+  "personality": {
+    "tone": "professional",
+    "energy": "medium",
+    "targetAudience": "sports enthusiasts"
+  },
+  "designSystem": {
+    "framework": "custom",
+    "componentLibrary": ""
+  },
+  "confidence": {
+    "buttons": 0,
+    "colors": 0.9,
+    "overall": 0.45
+  },
+  "__llm_metadata": {
+    "logoSelection": {
+      "llmCalled": true,
+      "llmSucceeded": true,
+      "finalSource": "llm",
+      "rawLogoSelection": {
+        "selectedLogoIndex": 0,
+        "selectedLogoReasoning": "Selected #0 because it is visible, medium-sized, located in the header, and links to the homepage, which strongly indicates it is the main brand logo.",
+        "confidence": 0.95
+      }
+    },
+    "buttonClassification": {
+      "llmCalled": false,
+      "llmSucceeded": false
+    }
+  }
+}

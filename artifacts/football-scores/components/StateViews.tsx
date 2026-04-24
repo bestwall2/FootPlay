@@ -1,7 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import React from "react";
 import {
-  ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
@@ -10,14 +9,85 @@ import {
 
 import { useColors } from "@/hooks/useColors";
 
-export function LoadingState({ label = "Loading matches…" }: { label?: string }) {
+const SkeletonBlock = ({
+  width,
+  height,
+  radius = 6,
+}: {
+  width: number | `${number}%`;
+  height: number;
+  radius?: number;
+  delay?: number;
+}) => {
   const colors = useColors();
   return (
-    <View style={styles.center}>
-      <ActivityIndicator color={colors.primary} size="small" />
-      <Text style={[styles.helperText, { color: colors.mutedForeground }]}>
-        {label}
-      </Text>
+    <View
+      style={{
+        width,
+        height,
+        borderRadius: radius,
+        backgroundColor: colors.elevated,
+        opacity: 0.55,
+      }}
+    />
+  );
+};
+
+const SkeletonCard = ({ delay }: { delay: number }) => {
+  const colors = useColors();
+  return (
+    <View
+      style={[
+        styles.skelCard,
+        { backgroundColor: colors.card, borderColor: colors.border },
+      ]}
+    >
+      <View style={styles.skelHeader}>
+        <SkeletonBlock width={48} height={14} radius={4} delay={delay} />
+        <SkeletonBlock width={36} height={14} radius={4} delay={delay + 50} />
+      </View>
+      <View style={styles.skelTeams}>
+        <View style={styles.skelTeamRow}>
+          <SkeletonBlock width={28} height={28} radius={8} delay={delay + 100} />
+          <SkeletonBlock
+            width={"60%" as `${number}%`}
+            height={14}
+            radius={4}
+            delay={delay + 150}
+          />
+        </View>
+        <View style={styles.skelTeamRow}>
+          <SkeletonBlock width={28} height={28} radius={8} delay={delay + 200} />
+          <SkeletonBlock
+            width={"50%" as `${number}%`}
+            height={14}
+            radius={4}
+            delay={delay + 250}
+          />
+        </View>
+      </View>
+    </View>
+  );
+};
+
+export function LoadingState({
+  label,
+  count = 5,
+}: {
+  label?: string;
+  count?: number;
+}) {
+  const colors = useColors();
+  return (
+    <View style={styles.skelWrap}>
+      {label && (
+        <Text style={[styles.skelLabel, { color: colors.mutedForeground }]}>
+          {label}
+        </Text>
+      )}
+      {Array.from({ length: count }).map((_, i) => (
+        <SkeletonCard key={i} delay={i * 100} />
+      ))}
     </View>
   );
 }
@@ -96,6 +166,35 @@ export function EmptyState({
 }
 
 const styles = StyleSheet.create({
+  skelWrap: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+  },
+  skelLabel: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    paddingVertical: 8,
+    textAlign: "center",
+  },
+  skelCard: {
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 8,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  skelHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 14,
+  },
+  skelTeams: {
+    gap: 12,
+  },
+  skelTeamRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
   center: {
     flex: 1,
     alignItems: "center",
@@ -115,7 +214,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Inter_700Bold",
   },
   helperText: {
     fontSize: 13,
@@ -131,6 +230,6 @@ const styles = StyleSheet.create({
   },
   retryText: {
     fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
+    fontFamily: "Inter_700Bold",
   },
 });
