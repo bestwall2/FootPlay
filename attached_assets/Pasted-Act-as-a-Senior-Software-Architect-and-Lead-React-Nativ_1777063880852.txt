@@ -1,0 +1,36 @@
+Act as a Senior Software Architect and Lead React Native Developer. Your goal is to build a production-grade Football Scores Application using Expo (React Native). 
+
+### 1. ARCHITECTURAL FOUNDATION
+- Framework: Expo SDK (Latest) using Expo Router (File-based routing).
+- State Management: TanStack Query (React Query) for server-state, and Zustand for local-state (favorites, theme settings).
+- Styling: NativeWind (Tailwind CSS) implementation with a "Deep Midnight" dark theme.
+- Utilities: Date-fns for timezone manipulation and Axios for the networking layer.
+
+### 2. ADVANCED DATA ENGINEERING (CRITICAL)
+- Service Layer: Construct a robust 'apiService.ts' that mimics a browser environment to prevent blocks.
+- Headers: Must include:
+    * 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36'
+    * 'Origin': 'https://www.kooora.one'
+    * 'Referer': 'https://www.kooora.one/'
+- Endpoint: https://api.karimtv.live/allscores
+- Dynamic Parameters: Implement a function to inject dynamic 'startDate', 'endDate' (DD/MM/YYYY), and '_t' (Unix timestamp in ms).
+- Data Transformation: Write a "cleaner" function that maps the raw API response (likely nested arrays/objects) into a typed TypeScript Interface (IMatch, ILeague, IOdds).
+
+### 3. ELITE UI/UX REQUIREMENTS
+- Dynamic List Rendering: Use FlashList (by Shopify) for 60FPS scrolling performance with large match sets.
+- Real-time Visuals: Implement a "Pulse" animation (Moti or Reanimated) on the score text for matches currently in "Live" status.
+- Complex Navigation: 
+    * Bottom Tabs: Scores, News, Leagues, Settings.
+    * Top Bar: Horizontal scrolling Date-Picker using a FlatList with 'Haptic Feedback' on selection.
+- Odds Integration: Since 'showOdds=true', design a compact 'Odds-Bar' within each match card showing Home/Draw/Away values.
+
+### 4. TECHNICAL CONSTRAINTS & OPTIMIZATION
+- Performance: Implement 'Stale-While-Revalidate' logic. Background refresh every 20 seconds only if the app is foregrounded.
+- Error Handling: Create a global Error Boundary and a "No Connection" UI state.
+- TypeScript: Everything must be strictly typed. No 'any' types allowed.
+
+### 5. INITIAL TASK LIST
+1. Generate the 'package.json' with optimized dependencies.
+2. Create the Directory Structure (src/api, src/components, src/hooks, src/store, src/app).
+3. Write the 'useFootballData' custom hook that handles the KarimTV API logic, including the specific headers and timestamp generation.
+4. Build the 'MatchCard' component using NativeWind.

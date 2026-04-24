@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "rBgD09Zdcg__XRLUBKnWv"
+uri = "file://artifacts/football-scores/assets/images/icon.png"
+type = "image"
+title = "football app icon"
