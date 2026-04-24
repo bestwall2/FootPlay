@@ -39,32 +39,48 @@ const SkeletonCard = ({ delay }: { delay: number }) => {
     <View
       style={[
         styles.skelCard,
+        { backgroundColor: colors.card },
+      ]}
+    >
+      <SkeletonBlock width={28} height={12} radius={3} delay={delay} />
+      <View style={styles.skelTeam}>
+        <SkeletonBlock
+          width={"55%" as `${number}%`}
+          height={12}
+          radius={3}
+          delay={delay + 50}
+        />
+        <SkeletonBlock width={24} height={24} radius={6} delay={delay + 100} />
+      </View>
+      <View style={styles.skelScore}>
+        <SkeletonBlock width={42} height={18} radius={4} delay={delay + 150} />
+      </View>
+      <View style={styles.skelTeam}>
+        <SkeletonBlock width={24} height={24} radius={6} delay={delay + 200} />
+        <SkeletonBlock
+          width={"55%" as `${number}%`}
+          height={12}
+          radius={3}
+          delay={delay + 250}
+        />
+      </View>
+    </View>
+  );
+};
+
+const SkeletonLeagueHeader = ({ delay }: { delay: number }) => {
+  const colors = useColors();
+  return (
+    <View
+      style={[
+        styles.skelLeagueHeader,
         { backgroundColor: colors.card, borderColor: colors.border },
       ]}
     >
-      <View style={styles.skelHeader}>
-        <SkeletonBlock width={48} height={14} radius={4} delay={delay} />
-        <SkeletonBlock width={36} height={14} radius={4} delay={delay + 50} />
-      </View>
-      <View style={styles.skelTeams}>
-        <View style={styles.skelTeamRow}>
-          <SkeletonBlock width={28} height={28} radius={8} delay={delay + 100} />
-          <SkeletonBlock
-            width={"60%" as `${number}%`}
-            height={14}
-            radius={4}
-            delay={delay + 150}
-          />
-        </View>
-        <View style={styles.skelTeamRow}>
-          <SkeletonBlock width={28} height={28} radius={8} delay={delay + 200} />
-          <SkeletonBlock
-            width={"50%" as `${number}%`}
-            height={14}
-            radius={4}
-            delay={delay + 250}
-          />
-        </View>
+      <SkeletonBlock width={12} height={12} radius={3} delay={delay} />
+      <View style={styles.skelLeagueRight}>
+        <SkeletonBlock width={120} height={14} radius={3} delay={delay + 50} />
+        <SkeletonBlock width={28} height={28} radius={14} delay={delay + 100} />
       </View>
     </View>
   );
@@ -72,7 +88,7 @@ const SkeletonCard = ({ delay }: { delay: number }) => {
 
 export function LoadingState({
   label,
-  count = 5,
+  count = 6,
 }: {
   label?: string;
   count?: number;
@@ -85,8 +101,13 @@ export function LoadingState({
           {label}
         </Text>
       )}
-      {Array.from({ length: count }).map((_, i) => (
-        <SkeletonCard key={i} delay={i * 100} />
+      <SkeletonLeagueHeader delay={0} />
+      {Array.from({ length: 3 }).map((_, i) => (
+        <SkeletonCard key={`a-${i}`} delay={i * 60} />
+      ))}
+      <SkeletonLeagueHeader delay={150} />
+      {Array.from({ length: Math.max(1, count - 4) }).map((_, i) => (
+        <SkeletonCard key={`b-${i}`} delay={200 + i * 60} />
       ))}
     </View>
   );
@@ -177,23 +198,40 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   skelCard: {
-    borderRadius: 18,
-    padding: 14,
-    marginBottom: 8,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  skelHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 14,
-  },
-  skelTeams: {
-    gap: 12,
-  },
-  skelTeamRow: {
     flexDirection: "row",
     alignItems: "center",
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    marginBottom: 6,
     gap: 12,
+  },
+  skelTeam: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    minWidth: 0,
+  },
+  skelScore: {
+    minWidth: 78,
+    alignItems: "center",
+  },
+  skelLeagueHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingVertical: 12,
+    marginTop: 16,
+    marginBottom: 6,
+    borderRadius: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
+  skelLeagueRight: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
   },
   center: {
     flex: 1,

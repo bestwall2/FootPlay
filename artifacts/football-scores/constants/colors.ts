@@ -1,39 +1,39 @@
 const colors = {
   light: {
-    text: "#E5E7EB",
-    tint: "#10B981",
+    text: "#E8EBF2",
+    tint: "#00D26A",
 
-    background: "#06080F",
-    foreground: "#F1F5F9",
+    background: "#0E1118",
+    foreground: "#F2F4F8",
 
-    card: "#0F172A",
-    cardForeground: "#F1F5F9",
-    elevated: "#162033",
+    card: "#1B1F2C",
+    cardForeground: "#F2F4F8",
+    elevated: "#272D3F",
 
-    primary: "#10B981",
-    primaryForeground: "#04130C",
+    primary: "#00D26A",
+    primaryForeground: "#06140C",
 
-    secondary: "#1E293B",
-    secondaryForeground: "#E2E8F0",
+    secondary: "#272D3F",
+    secondaryForeground: "#E8EBF2",
 
-    muted: "#1E293B",
-    mutedForeground: "#94A3B8",
+    muted: "#1B1F2C",
+    mutedForeground: "#8D96A5",
 
-    accent: "#22D3EE",
-    accentForeground: "#04141A",
+    accent: "#00D26A",
+    accentForeground: "#06140C",
 
     destructive: "#F43F5E",
     destructiveForeground: "#FFFFFF",
 
-    border: "#1F2A3D",
-    input: "#1F2A3D",
+    border: "#222736",
+    input: "#222736",
 
-    live: "#EF4444",
-    liveSoft: "rgba(239, 68, 68, 0.18)",
-    success: "#22C55E",
-    warning: "#F59E0B",
+    live: "#FF4757",
+    liveSoft: "rgba(255, 71, 87, 0.16)",
+    success: "#00D26A",
+    warning: "#F5A623",
   },
-  radius: 16,
+  radius: 14,
 };
 
 export default colors;

@@ -21,39 +21,52 @@ export function LeagueHeader({
 }: Props) {
   const colors = useColors();
   return (
-    <View style={styles.wrap}>
-      <View
-        style={[
-          styles.logoWrap,
-          { backgroundColor: colors.elevated, borderColor: colors.border },
-        ]}
-      >
-        <Image
-          source={{ uri: buildCompetitionImageUrl(competitionId, 1) }}
-          style={styles.logo}
-          contentFit="contain"
-          transition={150}
-        />
+    <View
+      style={[
+        styles.wrap,
+        { backgroundColor: colors.card, borderColor: colors.border },
+      ]}
+    >
+      <View style={styles.dots}>
+        <View style={[styles.dot, { backgroundColor: colors.mutedForeground }]} />
+        <View style={[styles.dot, { backgroundColor: colors.mutedForeground }]} />
+        <View style={[styles.dot, { backgroundColor: colors.mutedForeground }]} />
       </View>
-      <View style={styles.titleWrap}>
+      <View style={styles.right}>
+        {liveCount > 0 && (
+          <View
+            style={[
+              styles.liveBadge,
+              { backgroundColor: colors.liveSoft },
+            ]}
+          >
+            <LiveDot size={5} />
+            <Text style={[styles.liveText, { color: colors.live }]}>
+              {liveCount} LIVE
+            </Text>
+          </View>
+        )}
+        <Text style={[styles.meta, { color: colors.mutedForeground }]}>
+          {totalCount}
+        </Text>
         <Text
           numberOfLines={1}
           style={[styles.title, { color: colors.foreground }]}
         >
           {name}
         </Text>
-        <View style={styles.metaRow}>
-          {liveCount > 0 && (
-            <View style={styles.liveBadge}>
-              <LiveDot size={4} />
-              <Text style={[styles.liveText, { color: colors.live }]}>
-                {liveCount} LIVE
-              </Text>
-            </View>
-          )}
-          <Text style={[styles.meta, { color: colors.mutedForeground }]}>
-            {totalCount} match{totalCount === 1 ? "" : "es"}
-          </Text>
+        <View
+          style={[
+            styles.logoWrap,
+            { backgroundColor: colors.elevated },
+          ]}
+        >
+          <Image
+            source={{ uri: buildCompetitionImageUrl(competitionId, 1) }}
+            style={styles.logo}
+            contentFit="contain"
+            transition={150}
+          />
         </View>
       </View>
     </View>
@@ -64,51 +77,65 @@ const styles = StyleSheet.create({
   wrap: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 4,
-    paddingTop: 22,
-    paddingBottom: 10,
-    gap: 10,
-  },
-  logoWrap: {
-    width: 28,
-    height: 28,
-    borderRadius: 8,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 4,
+    justifyContent: "space-between",
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginTop: 16,
+    marginBottom: 6,
+    borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  logo: {
-    width: "100%",
-    height: "100%",
+  dots: {
+    flexDirection: "row",
+    gap: 3,
   },
-  titleWrap: {
-    flex: 1,
+  dot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    opacity: 0.7,
   },
-  title: {
-    fontSize: 14,
-    fontFamily: "Inter_700Bold",
-    letterSpacing: -0.1,
-  },
-  metaRow: {
+  right: {
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    marginTop: 3,
+    flexShrink: 1,
   },
   liveBadge: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+    borderRadius: 6,
   },
   liveText: {
-    fontSize: 10,
+    fontSize: 9,
     fontFamily: "Inter_700Bold",
     letterSpacing: 0.7,
   },
   meta: {
     fontSize: 11,
-    fontFamily: "Inter_500Medium",
+    fontFamily: "Inter_600SemiBold",
     letterSpacing: 0.3,
+    fontVariant: ["tabular-nums"],
+  },
+  title: {
+    fontSize: 14,
+    fontFamily: "Inter_700Bold",
+    letterSpacing: -0.1,
+    flexShrink: 1,
+  },
+  logoWrap: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 4,
+  },
+  logo: {
+    width: "100%",
+    height: "100%",
   },
 });

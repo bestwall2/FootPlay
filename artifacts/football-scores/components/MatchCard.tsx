@@ -1,13 +1,11 @@
 import { Image } from "expo-image";
-import { LinearGradient } from "expo-linear-gradient";
 import { format } from "date-fns";
 import { MotiView } from "moti";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { LiveDot } from "@/components/LiveDot";
 import { OddsBar } from "@/components/OddsBar";
-import { PulseText } from "@/components/PulseText";
-import { StatusPill } from "@/components/StatusPill";
 import { useColors } from "@/hooks/useColors";
 import { useSettingsStore } from "@/store/settingsStore";
 import { IMatch } from "@/types/match";
@@ -18,97 +16,60 @@ interface Props {
   index?: number;
 }
 
-const TeamRow = ({
-  name,
-  imageUrl,
-  score,
-  isWinner,
-  isLive,
-  showScore,
-  ended,
-}: {
-  name: string;
-  imageUrl: string;
-  score: number | null;
-  isWinner: boolean;
-  isLive: boolean;
-  showScore: boolean;
-  ended: boolean;
-}) => {
-  const colors = useColors();
-  const dim = ended && !isWinner;
-  const nameColor = dim ? colors.mutedForeground : colors.foreground;
-  const scoreColor = isLive
-    ? colors.foreground
-    : dim
-      ? colors.mutedForeground
-      : colors.foreground;
+function statusLabel(match: IMatch): string {
+  if (match.isLive) {
+    if (match.statusText) return match.statusText;
+    if (match.gameTime > 0) return `${match.gameTime}'`;
+    return "Live";
+  }
+  if (match.hasEnded) return "Full Time";
+  return "";
+}
 
-  return (
-    <View style={styles.teamRow}>
-      <View style={styles.teamLeft}>
-        <View
-          style={[
-            styles.crestWrap,
-            { backgroundColor: colors.elevated },
-          ]}
-        >
-          <Image
-            source={{ uri: imageUrl }}
-            style={styles.crest}
-            contentFit="contain"
-            transition={150}
-          />
-        </View>
-        <Text
-          numberOfLines={1}
-          style={[
-            styles.teamName,
-            {
-              color: nameColor,
-              fontFamily: isWinner
-                ? "Inter_700Bold"
-                : "Inter_500Medium",
-            },
-          ]}
-        >
-          {name}
-        </Text>
-      </View>
-      {showScore ? (
-        <PulseText
-          active={isLive}
-          style={[styles.score, { color: scoreColor }]}
-        >
-          {score === null ? "-" : score}
-        </PulseText>
-      ) : null}
-    </View>
-  );
-};
+function timeLabel(match: IMatch): string {
+  try {
+    return format(new Date(match.startTime), "HH:mm");
+  } catch {
+    return "";
+  }
+}
 
 export function MatchCard({ match, onPress, index = 0 }: Props) {
   const colors = useColors();
   const showOdds = useSettingsStore((s) => s.showOddsEnabled);
 
-  const startLabel = (() => {
-    try {
-      return format(new Date(match.startTime), "HH:mm");
-    } catch {
-      return "";
-    }
-  })();
+  const live = match.isLive;
+  const ended = match.hasEnded;
+  const showScores = live || ended;
 
-  const showScores = match.isLive || match.hasEnded;
+  const homeDim = ended && !match.home.isWinner;
+  const awayDim = ended && !match.away.isWinner;
+
+  // Edge label: live minute, kickoff time, or empty for finished
+  const edgeLabel = live
+    ? match.gameTime > 0
+      ? `${match.gameTime}'`
+      : "LIVE"
+    : ended
+      ? "FT"
+      : timeLabel(match);
+
+  const edgeColor = live
+    ? colors.live
+    : ended
+      ? colors.mutedForeground
+      : colors.foreground;
+
+  const centerStatus = statusLabel(match);
 
   return (
     <MotiView
-      from={{ opacity: 0, translateY: 8 }}
+      from={{ opacity: 0, translateY: 6 }}
       animate={{ opacity: 1, translateY: 0 }}
       transition={{
         type: "timing",
-        duration: 320,
-        delay: Math.min(index * 28, 400),
+        duration: 280,
+        delay: Math.min(index * 22, 320),
       }}
     >
       <Pressable
@@ -117,53 +78,147 @@ export function MatchCard({ match, onPress, index = 0 }: Props) {
           styles.card,
           {
             backgroundColor: colors.card,
-            borderColor: match.isLive ? colors.live : colors.border,
-            borderWidth: match.isLive ? 1 : StyleSheet.hairlineWidth,
-            opacity: pressed ? 0.85 : 1,
-            transform: [{ scale: pressed ? 0.99 : 1 }],
+            opacity: pressed ? 0.88 : 1,
           },
         ]}
       >
-        {match.isLive && (
-          <LinearGradient
-            colors={["rgba(239,68,68,0.10)", "rgba(239,68,68,0)"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-            pointerEvents="none"
-          />
-        )}
-
-        <View style={styles.header}>
-          <StatusPill match={match} />
-          {!showScores && (
+        <View style={styles.row}>
+          {/* Edge: minute / time / FT */}
+          <View style={styles.edge}>
+            {live && (
+              <View style={styles.liveDotWrap}>
+                <LiveDot size={5} />
+              </View>
+            )}
             <Text
-              style={[styles.kickoff, { color: colors.mutedForeground }]}
+              style={[
+                styles.edgeText,
+                {
+                  color: edgeColor,
+                  fontFamily: live
+                    ? "Inter_700Bold"
+                    : "Inter_600SemiBold",
+                },
+              ]}
             >
-              {startLabel}
+              {edgeLabel}
             </Text>
-          )}
-        </View>
+          </View>
 
-        <View style={styles.teams}>
-          <TeamRow
-            name={match.home.name}
-            imageUrl={match.home.imageUrl}
-            score={match.home.score}
-            isWinner={match.home.isWinner}
-            isLive={match.isLive}
-            showScore={showScores}
-            ended={match.hasEnded}
-          />
-          <TeamRow
-            name={match.away.name}
-            imageUrl={match.away.imageUrl}
-            score={match.away.score}
-            isWinner={match.away.isWinner}
-            isLive={match.isLive}
-            showScore={showScores}
-            ended={match.hasEnded}
-          />
+          {/* Home team */}
+          <View style={[styles.team, styles.teamLeft]}>
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.teamName,
+                {
+                  color: homeDim
+                    ? colors.mutedForeground
+                    : colors.foreground,
+                  fontFamily: match.home.isWinner
+                    ? "Inter_700Bold"
+                    : "Inter_500Medium",
+                  textAlign: "right",
+                },
+              ]}
+            >
+              {match.home.name}
+            </Text>
+            <View
+              style={[
+                styles.crestWrap,
+                { backgroundColor: colors.elevated },
+              ]}
+            >
+              <Image
+                source={{ uri: match.home.imageUrl }}
+                style={styles.crest}
+                contentFit="contain"
+                transition={150}
+              />
+            </View>
+          </View>
+
+          {/* Center: score + status */}
+          <View style={styles.center}>
+            {showScores ? (
+              <Text
+                style={[
+                  styles.score,
+                  { color: colors.foreground },
+                ]}
+              >
+                {match.home.score ?? 0}
+                <Text
+                  style={[
+                    styles.scoreDash,
+                    { color: colors.mutedForeground },
+                  ]}
+                >
+                  {"  -  "}
+                </Text>
+                {match.away.score ?? 0}
+              </Text>
+            ) : (
+              <Text
+                style={[
+                  styles.score,
+                  { color: colors.mutedForeground, fontSize: 16 },
+                ]}
+              >
+                vs
+              </Text>
+            )}
+            {centerStatus !== "" && (
+              <Text
+                style={[
+                  styles.statusText,
+                  {
+                    color: live
+                      ? colors.live
+                      : colors.mutedForeground,
+                  },
+                ]}
+                numberOfLines={1}
+              >
+                {centerStatus}
+              </Text>
+            )}
+          </View>
+
+          {/* Away team */}
+          <View style={[styles.team, styles.teamRight]}>
+            <View
+              style={[
+                styles.crestWrap,
+                { backgroundColor: colors.elevated },
+              ]}
+            >
+              <Image
+                source={{ uri: match.away.imageUrl }}
+                style={styles.crest}
+                contentFit="contain"
+                transition={150}
+              />
+            </View>
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.teamName,
+                {
+                  color: awayDim
+                    ? colors.mutedForeground
+                    : colors.foreground,
+                  fontFamily: match.away.isWinner
+                    ? "Inter_700Bold"
+                    : "Inter_500Medium",
+                  textAlign: "left",
+                },
+              ]}
+            >
+              {match.away.name}
+            </Text>
+          </View>
         </View>
 
         {showOdds && match.odds && (
@@ -183,65 +238,85 @@ export function MatchCard({ match, onPress, index = 0 }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 18,
-    padding: 14,
-    marginBottom: 8,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    marginBottom: 6,
     overflow: "hidden",
   },
-  header: {
+  row: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 12,
   },
-  kickoff: {
-    fontSize: 13,
-    fontFamily: "Inter_600SemiBold",
-    fontVariant: ["tabular-nums"],
-    letterSpacing: 0.3,
-  },
-  teams: {
-    gap: 12,
-  },
-  teamRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  teamLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    flex: 1,
-    marginRight: 12,
-  },
-  crestWrap: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+  edge: {
+    width: 38,
     alignItems: "center",
     justifyContent: "center",
-    padding: 4,
+  },
+  liveDotWrap: {
+    marginBottom: 2,
+  },
+  edgeText: {
+    fontSize: 12,
+    fontVariant: ["tabular-nums"],
+    letterSpacing: 0.4,
+  },
+  team: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    minWidth: 0,
+  },
+  teamLeft: {
+    justifyContent: "flex-end",
+  },
+  teamRight: {
+    justifyContent: "flex-start",
+  },
+  teamName: {
+    fontSize: 13,
+    flexShrink: 1,
+    letterSpacing: -0.1,
+  },
+  crestWrap: {
+    width: 26,
+    height: 26,
+    borderRadius: 6,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 3,
   },
   crest: {
     width: "100%",
     height: "100%",
   },
-  teamName: {
-    fontSize: 15,
-    flexShrink: 1,
-    letterSpacing: -0.1,
+  center: {
+    minWidth: 78,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 6,
   },
   score: {
-    fontSize: 22,
+    fontSize: 18,
     fontFamily: "Inter_700Bold",
     fontVariant: ["tabular-nums"],
-    minWidth: 28,
-    textAlign: "right",
+    letterSpacing: 0.5,
+  },
+  scoreDash: {
+    fontSize: 16,
+    fontFamily: "Inter_500Medium",
+  },
+  statusText: {
+    fontSize: 10,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.5,
+    marginTop: 2,
+    textTransform: "uppercase",
   },
   oddsWrap: {
-    marginTop: 14,
-    paddingTop: 12,
+    marginTop: 12,
+    paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
 });
