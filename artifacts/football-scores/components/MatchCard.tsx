@@ -142,28 +142,45 @@ export function MatchCard({ match, onPress, index = 0 }: Props) {
           {/* Center: score + status */}
           <View style={styles.center}>
             {showScores ? (
-              <Text
-                style={[
-                  styles.score,
-                  { color: colors.foreground },
-                ]}
-              >
-                {match.home.score ?? 0}
+              <View style={styles.scoreRow}>
                 <Text
                   style={[
-                    styles.scoreDash,
+                    styles.scoreNum,
+                    {
+                      color: homeDim
+                        ? colors.mutedForeground
+                        : colors.foreground,
+                    },
+                  ]}
+                >
+                  {match.home.score ?? 0}
+                </Text>
+                <Text
+                  style={[
+                    styles.scoreSep,
                     { color: colors.mutedForeground },
                   ]}
                 >
-                  {"  -  "}
+                  −
                 </Text>
-                {match.away.score ?? 0}
-              </Text>
+                <Text
+                  style={[
+                    styles.scoreNum,
+                    {
+                      color: awayDim
+                        ? colors.mutedForeground
+                        : colors.foreground,
+                    },
+                  ]}
+                >
+                  {match.away.score ?? 0}
+                </Text>
+              </View>
             ) : (
               <Text
                 style={[
-                  styles.score,
-                  { color: colors.mutedForeground, fontSize: 16 },
+                  styles.vsText,
+                  { color: colors.mutedForeground },
                 ]}
               >
                 vs
@@ -297,15 +314,28 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 6,
   },
-  score: {
-    fontSize: 18,
+  scoreRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  scoreNum: {
+    fontSize: 19,
     fontFamily: "Inter_700Bold",
     fontVariant: ["tabular-nums"],
-    letterSpacing: 0.5,
+    minWidth: 14,
+    textAlign: "center",
   },
-  scoreDash: {
+  scoreSep: {
     fontSize: 16,
     fontFamily: "Inter_500Medium",
+    marginTop: -2,
+  },
+  vsText: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    letterSpacing: 0.5,
+    textTransform: "uppercase",
   },
   statusText: {
     fontSize: 10,

@@ -13,13 +13,13 @@ interface Props {
 export function ScreenHeader({ title, subtitle, rightSlot }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const topPad = Platform.OS === "web" ? 16 : insets.top;
+  const topPad = Platform.OS === "web" ? 12 : insets.top;
 
   return (
     <View
       style={[
         styles.wrap,
-        { paddingTop: topPad + 14, backgroundColor: colors.background },
+        { paddingTop: topPad + 6, backgroundColor: colors.background },
       ]}
     >
       <View style={styles.row}>

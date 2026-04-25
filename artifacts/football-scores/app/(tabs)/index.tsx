@@ -13,10 +13,9 @@ import {
 
 import { groupMatchesByLeague } from "@/api/cleaner";
 import { DateScroller } from "@/components/DateScroller";
-import { LeagueHeader } from "@/components/LeagueHeader";
+import { LeagueGroup } from "@/components/LeagueGroup";
 import { LiveDot } from "@/components/LiveDot";
 import { LiveHeroCarousel } from "@/components/LiveHeroCarousel";
-import { MatchCard } from "@/components/MatchCard";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import {
   EmptyState,
@@ -30,13 +29,12 @@ import { IMatch } from "@/types/match";
 type ListRow =
   | { kind: "hero"; matches: IMatch[] }
   | {
-      kind: "header";
+      kind: "group";
       competitionId: number;
       name: string;
-      live: number;
-      total: number;
-    }
-  | { kind: "match"; match: IMatch; positionInGroup: number };
+      matches: IMatch[];
+      groupIndex: number;
+    };
 
 const FilterChip = ({
   label,
@@ -133,19 +131,15 @@ export default function ScoresScreen() {
       flat.push({ kind: "hero", matches: liveMatches });
     }
     const grouped = groupMatchesByLeague(filtered);
-    for (const g of grouped) {
-      const liveInGroup = g.matches.filter((m) => m.isLive).length;
+    grouped.forEach((g, idx) => {
       flat.push({
-        kind: "header",
+        kind: "group",
         competitionId: g.competitionId,
         name: g.leagueName,
-        live: liveInGroup,
-        total: g.matches.length,
+        matches: g.matches,
+        groupIndex: idx,
       });
-      g.matches.forEach((m, i) => {
-        flat.push({ kind: "match", match: m, positionInGroup: i });
-      });
-    }
+    });
     return flat;
   }, [filtered, liveMatches, filter]);
 
@@ -209,9 +203,7 @@ export default function ScoresScreen() {
           data={rows}
           keyExtractor={(item, idx) => {
             if (item.kind === "hero") return `hero-${idx}`;
-            if (item.kind === "header")
-              return `h-${item.competitionId}-${idx}`;
-            return `m-${item.match.id}`;
+            return `g-${item.competitionId}-${idx}`;
           }}
           contentContainerStyle={{
             paddingHorizontal: 0,
@@ -229,23 +221,13 @@ export default function ScoresScreen() {
             if (item.kind === "hero") {
               return <LiveHeroCarousel matches={item.matches} />;
             }
-            if (item.kind === "header") {
-              return (
-                <View style={styles.bodyPad}>
-                  <LeagueHeader
-                    competitionId={item.competitionId}
-                    name={item.name}
-                    liveCount={item.live}
-                    totalCount={item.total}
-                  />
-                </View>
-              );
-            }
             return (
               <View style={styles.bodyPad}>
-                <MatchCard
-                  match={item.match}
-                  index={item.positionInGroup}
+                <LeagueGroup
+                  competitionId={item.competitionId}
+                  leagueName={item.name}
+                  matches={item.matches}
+                  groupIndex={item.groupIndex}
                 />
               </View>
             );
@@ -285,35 +267,35 @@ const styles = StyleSheet.create({
   },
   filterRow: {
     flexDirection: "row",
-    gap: 8,
+    gap: 6,
     paddingHorizontal: 16,
-    paddingTop: 4,
-    paddingBottom: 10,
+    paddingTop: 6,
+    paddingBottom: 8,
   },
   chip: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
+    gap: 5,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
     borderRadius: 999,
     borderWidth: StyleSheet.hairlineWidth,
   },
   chipText: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_700Bold",
     letterSpacing: 0.3,
   },
   badge: {
-    minWidth: 18,
-    height: 18,
-    borderRadius: 9,
-    paddingHorizontal: 5,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    paddingHorizontal: 4,
     alignItems: "center",
     justifyContent: "center",
   },
   badgeText: {
-    fontSize: 10,
+    fontSize: 9,
     fontFamily: "Inter_700Bold",
     letterSpacing: 0.2,
   },

@@ -21,8 +21,9 @@ interface Props {
 
 const DAYS_BEFORE = 30;
 const DAYS_AFTER = 30;
-const ITEM_WIDTH = 64;
-const ITEM_GAP = 8;
+const ITEM_WIDTH = 52;
+const ITEM_GAP = 6;
+const STRIP_HEIGHT = 64;
 
 export function DateScroller({ selectedDate, onSelect }: Props) {
   const colors = useColors();
@@ -50,7 +51,7 @@ export function DateScroller({ selectedDate, onSelect }: Props) {
       selectedIndex * (ITEM_WIDTH + ITEM_GAP) -
       screenW / 2 +
       ITEM_WIDTH / 2 +
-      16;
+      12;
     requestAnimationFrame(() => {
       listRef.current?.scrollToOffset({
         offset: Math.max(0, offset),
@@ -67,114 +68,98 @@ export function DateScroller({ selectedDate, onSelect }: Props) {
   };
 
   return (
-    <FlatList
-      ref={listRef}
-      data={dates}
-      keyExtractor={(d) => d.toISOString()}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.list}
-      initialScrollIndex={DAYS_BEFORE}
-      getItemLayout={(_, index) => ({
-        length: ITEM_WIDTH + ITEM_GAP,
-        offset: (ITEM_WIDTH + ITEM_GAP) * index,
-        index,
-      })}
-      renderItem={({ item }) => {
-        const selected = isSameDay(item, selectedDate);
-        const today = isToday(item);
-        return (
-          <Pressable
-            onPress={() => handlePress(item)}
-            style={({ pressed }) => [
-              styles.day,
-              {
-                backgroundColor: selected
-                  ? colors.primary
-                  : "transparent",
-                borderColor: selected
-                  ? colors.primary
-                  : today
+    <View style={[styles.strip, { height: STRIP_HEIGHT }]}>
+      <FlatList
+        ref={listRef}
+        data={dates}
+        keyExtractor={(d) => d.toISOString()}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.list}
+        initialScrollIndex={DAYS_BEFORE}
+        getItemLayout={(_, index) => ({
+          length: ITEM_WIDTH + ITEM_GAP,
+          offset: (ITEM_WIDTH + ITEM_GAP) * index,
+          index,
+        })}
+        renderItem={({ item }) => {
+          const selected = isSameDay(item, selectedDate);
+          const today = isToday(item);
+          return (
+            <Pressable
+              onPress={() => handlePress(item)}
+              style={({ pressed }) => [
+                styles.day,
+                {
+                  backgroundColor: selected
                     ? colors.primary
-                    : colors.border,
-                opacity: pressed ? 0.85 : 1,
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.weekday,
-                {
-                  color: selected
-                    ? colors.primaryForeground
-                    : today
-                      ? colors.primary
-                      : colors.mutedForeground,
+                    : "transparent",
+                  opacity: pressed ? 0.85 : 1,
                 },
               ]}
             >
-              {format(item, "EEE").toUpperCase()}
-            </Text>
-            <Text
-              style={[
-                styles.dayNum,
-                {
-                  color: selected
-                    ? colors.primaryForeground
-                    : colors.foreground,
-                },
-              ]}
-            >
-              {format(item, "d")}
-            </Text>
-            <Text
-              style={[
-                styles.month,
-                {
-                  color: selected
-                    ? colors.primaryForeground
-                    : colors.mutedForeground,
-                },
-              ]}
-            >
-              {format(item, "MMM").toUpperCase()}
-            </Text>
-          </Pressable>
-        );
-      }}
-    />
+              <Text
+                style={[
+                  styles.weekday,
+                  {
+                    color: selected
+                      ? colors.primaryForeground
+                      : today
+                        ? colors.primary
+                        : colors.mutedForeground,
+                  },
+                ]}
+              >
+                {today
+                  ? "TODAY"
+                  : format(item, "EEE").toUpperCase()}
+              </Text>
+              <Text
+                style={[
+                  styles.dayNum,
+                  {
+                    color: selected
+                      ? colors.primaryForeground
+                      : colors.foreground,
+                  },
+                ]}
+              >
+                {format(item, "d")}
+              </Text>
+            </Pressable>
+          );
+        }}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  strip: {
+    width: "100%",
+  },
   list: {
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     gap: ITEM_GAP,
-    paddingVertical: 8,
+    alignItems: "center",
   },
   day: {
     width: ITEM_WIDTH,
-    height: 80,
-    borderRadius: 16,
-    borderWidth: 1,
+    height: 52,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
     gap: 2,
   },
   weekday: {
-    fontSize: 10,
+    fontSize: 9,
     fontFamily: "Inter_700Bold",
-    letterSpacing: 0.8,
+    letterSpacing: 0.7,
   },
   dayNum: {
-    fontSize: 22,
+    fontSize: 18,
     fontFamily: "Inter_700Bold",
-    letterSpacing: -0.5,
+    letterSpacing: -0.4,
     fontVariant: ["tabular-nums"],
-  },
-  month: {
-    fontSize: 9,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 0.6,
   },
 });
