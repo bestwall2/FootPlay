@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { buildCompetitionImageUrl } from "@/api/apiService";
 import { LiveDot } from "@/components/LiveDot";
+import { MatchProgressRing } from "@/components/MatchProgressRing";
 import { OddsBar } from "@/components/OddsBar";
 import { useColors } from "@/hooks/useColors";
 import { useSettingsStore } from "@/store/settingsStore";
@@ -95,24 +96,30 @@ const MatchRow = ({
 
       <View style={styles.matchInner}>
         <View style={styles.edge}>
-          {live && (
-            <View style={{ marginBottom: 2 }}>
-              <LiveDot size={5} />
-            </View>
+          {live ? (
+            <MatchProgressRing
+              minute={match.gameTime > 0 ? match.gameTime : 0}
+              label={
+                match.gameTime > 0
+                  ? `${match.gameTime}'`
+                  : (match.shortStatusText || "LIVE").slice(0, 4)
+              }
+              size={36}
+              strokeWidth={2.5}
+            />
+          ) : (
+            <Text
+              style={[
+                styles.edgeText,
+                {
+                  color: edgeColor,
+                  fontFamily: "Inter_600SemiBold",
+                },
+              ]}
+            >
+              {edgeLabel}
+            </Text>
           )}
-          <Text
-            style={[
-              styles.edgeText,
-              {
-                color: edgeColor,
-                fontFamily: live
-                  ? "Inter_700Bold"
-                  : "Inter_600SemiBold",
-              },
-            ]}
-          >
-            {edgeLabel}
-          </Text>
         </View>
 
         <View style={[styles.team, styles.teamLeft]}>

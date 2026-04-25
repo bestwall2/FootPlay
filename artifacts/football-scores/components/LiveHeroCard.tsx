@@ -4,7 +4,7 @@ import { MotiView } from "moti";
 import React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { LiveDot } from "@/components/LiveDot";
+import { MatchProgressRing } from "@/components/MatchProgressRing";
 import { PulseText } from "@/components/PulseText";
 import { useColors } from "@/hooks/useColors";
 import { IMatch } from "@/types/match";
@@ -19,11 +19,10 @@ export function LiveHeroCard({ match, onPress, index = 0 }: Props) {
   const colors = useColors();
   const home = match.home.score ?? 0;
   const away = match.away.score ?? 0;
-  const minute =
-    match.gameTimeDisplay ||
-    (match.gameTime > 0 ? `${match.gameTime}'` : "") ||
-    match.shortStatusText ||
-    "LIVE";
+  const ringLabel =
+    match.gameTime > 0
+      ? `${match.gameTime}'`
+      : (match.shortStatusText || "LIVE").slice(0, 4);
 
   return (
     <MotiView
@@ -55,12 +54,12 @@ export function LiveHeroCard({ match, onPress, index = 0 }: Props) {
         />
 
         <View style={styles.topRow}>
-          <View style={styles.liveBadge}>
-            <LiveDot size={6} />
-            <Text style={[styles.liveText, { color: colors.live }]}>
-              {minute}
-            </Text>
-          </View>
+          <MatchProgressRing
+            minute={match.gameTime > 0 ? match.gameTime : 0}
+            label={ringLabel}
+            size={42}
+            strokeWidth={3}
+          />
           <Text
             numberOfLines={1}
             style={[styles.competition, { color: colors.mutedForeground }]}
